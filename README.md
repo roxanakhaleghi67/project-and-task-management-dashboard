@@ -6,8 +6,8 @@ A Python and Streamlit prototype for reviewing project progress and cost data fr
 files. It brings earned value indicators, activity comparisons, cumulative progress curves and a
 downloadable report into one interface.
 
-**Status:** working prototype. Input validation, the project-only upload path and Excel/PDF export
-are implemented. Automated tests and a hosted demo are still missing.
+**Status:** working prototype. Input validation, the project-only upload path, Excel/PDF export
+and automated unit tests for the calculations are implemented. A hosted demo is still missing.
 
 ## What it does
 
@@ -98,12 +98,24 @@ flowchart LR
     C --> F[Excel / PDF export]
 ```
 
-The implementation lives in [PM3.py](PM3.py). It uses pandas/NumPy for calculations, Plotly for
-charts, openpyxl for the Excel export and reportlab for the PDF.
+The implementation is split in two: [evm.py](evm.py) holds the pure earned-value
+calculations (validation, indicators, S-curve, reporting) and [PM3.py](PM3.py) is the Streamlit UI
+that calls it. It uses pandas/NumPy for calculations, Plotly for charts, openpyxl for the Excel
+export and reportlab for the PDF.
+
+## Run the tests
+
+The earned-value maths is isolated from the UI in [evm.py](evm.py), so it can be tested without a
+running Streamlit server:
+
+```bash
+python -m pip install -r requirements.txt -r requirements-dev.txt
+python -m pytest -q
+```
 
 ## Development priorities
 
-Add tests for the core calculations, make the budget assumptions configurable, and publish a hosted
-demo. See [ROADMAP.md](ROADMAP.md) for completion criteria.
+Make the budget assumptions configurable and publish a hosted demo. See [ROADMAP.md](ROADMAP.md)
+for completion criteria.
 
 Built by [Roxana Khaleghi](https://github.com/roxanakhaleghi67).
