@@ -42,6 +42,15 @@ For the first trial, upload **both** sample files:
 The project file alone is also enough now: the app shows the indicators and builds a synthetic
 S-curve from it.
 
+### Docker
+
+```bash
+docker build -t evm-dashboard .
+docker run -p 8501:8501 evm-dashboard
+```
+
+Then open <http://localhost:8501>.
+
 ## Input format
 
 Project file:
