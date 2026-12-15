@@ -3,6 +3,9 @@
 ## Unreleased
 
 ### Added
+- Bilingual interface (English / Persian) with a sidebar language switch, English by default.
+  All UI strings live in the pure `i18n.py` module, and management advice is produced in the
+  selected language. Covered by 6 new translation tests in `tests/test_i18n.py`.
 - Input validation for the required columns, with a clear error message.
 - Excel and PDF export of the indicators and the task table.
 - `examples/` sample data and a project `ROADMAP.md`.

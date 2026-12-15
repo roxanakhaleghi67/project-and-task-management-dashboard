@@ -1,7 +1,9 @@
 """Streamlit UI for the Project Performance Dashboard.
 
-All earned-value maths lives in :mod:`evm`.  This file only renders widgets and
-charts, which keeps the calculations unit-testable without a browser.
+All earned-value maths lives in :mod:`evm` and every user-facing string lives in
+:mod:`i18n`.  This file only wires widgets and charts to those two pure modules,
+which keeps the calculations unit-testable without a browser and makes the
+interface easy to translate.
 """
 
 import numpy as np
@@ -11,14 +13,30 @@ import plotly.graph_objects as go
 import streamlit as st
 
 import evm
+import i18n
 
-st.set_page_config(page_title="داشبورد پروژه — S-Curve & EV", layout="wide")
+st.set_page_config(page_title="Project Performance Dashboard", layout="wide")
 
-st.title("📊 داشبورد پروژه پیشرفته")
+# --- language selection ---------------------------------------------------- #
+lang = st.sidebar.selectbox(
+    "Language / زبان",
+    options=list(i18n.LANGUAGES),
+    format_func=lambda code: i18n.LANGUAGES[code],
+    index=list(i18n.LANGUAGES).index(i18n.DEFAULT_LANGUAGE),
+)
 
-st.sidebar.header("🔧 تنظیمات و آپلود فایل")
-project_file = st.sidebar.file_uploader("فایل پروژه (CSV / XLSX)", type=["csv", "xlsx"], key="proj")
-daily_file = st.sidebar.file_uploader("فایل پیشرفت روزانه (برای S-Curve)", type=["csv", "xlsx"], key="daily")
+
+def T(key, **kwargs):
+    """Shorthand for :func:`i18n.t` in the selected language."""
+    return i18n.t(lang, key, **kwargs)
+
+
+st.title(T("app_title"))
+
+# --- uploads --------------------------------------------------------------- #
+st.sidebar.header(T("sidebar_header"))
+project_file = st.sidebar.file_uploader(T("upload_project"), type=["csv", "xlsx"], key="proj")
+daily_file = st.sidebar.file_uploader(T("upload_daily"), type=["csv", "xlsx"], key="daily")
 
 
 @st.cache_data
@@ -33,89 +51,97 @@ def read_file(uploaded):
 df = read_file(project_file)
 df_daily = read_file(daily_file)
 
-st.markdown("""
-### 📂 راهنمای بارگذاری فایل پروژه:
-فایل اکسل یا CSV شما باید شامل ستون‌های زیر باشد:
-- **Activity** → نام فعالیت یا تسک پروژه  
-- **PV** → Planned Value (ارزش برنامه‌ریزی‌شده)  
-- **EV** → Earned Value (ارزش کسب‌ شده)  
-- **AC** → Actual Cost (هزینه واقعی)  
-- **Planned %** → درصد پیشرفت برنامه‌ای  
-- **Actual %** → درصد پیشرفت واقعی  
-⚠️ نام ستون‌ها دقیقاً همین باشد (حساس به فاصله و حروف).
-""")
-
-st.markdown("""
-### 📂 راهنمای بارگذاری فایل پیشرفت روزانه:
-فایل اکسل یا CSV شما باید شامل ستون‌های زیر باشد:
-- **Date** → تاریخ (قابل تبدیل به datetime)  
-- **Activity** → نام فعالیت  
-- **Planned_EV** → Planned cumulative EV یا مقدار روزانه  
-- **Actual_EV** → Actual cumulative EV یا مقدار روزانه  
-""")
+st.markdown(T("guide_project"))
+st.markdown(T("guide_daily"))
 
 if df is None:
-    st.warning("⚠️ لطفاً ابتدا فایل پروژه را از سایدبار بارگذاری کنید.")
+    st.warning(T("warn_upload_project"))
 else:
     try:
         df = evm.prepare_project_data(df)
     except ValueError as exc:
-        st.error("❌ " + str(exc) + "  |  موجود: " + "، ".join(map(str, df.columns)))
+        st.error(T("error_missing_columns", message=str(exc), columns=", ".join(map(str, df.columns))))
         st.stop()
 
     indicators = evm.project_indicators(df)
     project_progress = indicators["progress"]
     project_SPI = indicators["SPI"]
     project_CPI = indicators["CPI"]
-    BAC = indicators["BAC"]
     SV = indicators["SV"]
     CV = indicators["CV"]
-    EAC = indicators["EAC"]
-    ETC = indicators["ETC"]
     VAC = indicators["VAC"]
 
     # 📊 شاخص‌های کل پروژه
-    st.subheader("📊 وضعیت کل پروژه")
+    st.subheader(T("sub_project_status"))
     col1, col2, col3 = st.columns(3)
-    col1.metric("Progress %", f"{round(project_progress, 2)}%")
-    col2.metric("SPI", round(project_SPI, 2),
-                delta="ضعیف" if project_SPI < 1 else "خوب",
-                delta_color="inverse")
-    col3.metric("CPI", round(project_CPI, 2),
-                delta="پر هزینه" if project_CPI < 1 else "مناسب",
-                delta_color="inverse")
+    col1.metric(T("metric_progress"), f"{round(project_progress, 2)}%")
+    col2.metric(
+        "SPI",
+        round(project_SPI, 2),
+        delta=T("delta_weak") if project_SPI < 1 else T("delta_good"),
+        delta_color="inverse",
+    )
+    col3.metric(
+        "CPI",
+        round(project_CPI, 2),
+        delta=T("delta_costly") if project_CPI < 1 else T("delta_ok"),
+        delta_color="inverse",
+    )
 
     # ================== شاخص‌های انحراف ==================
-    st.subheader("📊 شاخص‌های انحراف")
+    st.subheader(T("sub_variances"))
     col4, col5, col6 = st.columns(3)
-    col4.metric("SV (Schedule Variance)", round(SV, 2),
-                delta="تاخیر" if SV < 0 else "زودتر",
-                delta_color="inverse")
-    col5.metric("CV (Cost Variance)", round(CV, 2),
-                delta="هزینه بیشتر" if CV < 0 else "هزینه کمتر",
-                delta_color="inverse")
-    col6.metric("VAC (Variance at Completion)", round(VAC, 2) if not np.isnan(VAC) else "N/A",
-                delta="کسری بودجه" if VAC < 0 else "بودجه مازاد",
-                delta_color="inverse")
+    col4.metric(
+        T("metric_sv"),
+        round(SV, 2),
+        delta=T("delta_delayed") if SV < 0 else T("delta_ahead"),
+        delta_color="inverse",
+    )
+    col5.metric(
+        T("metric_cv"),
+        round(CV, 2),
+        delta=T("delta_over") if CV < 0 else T("delta_under"),
+        delta_color="inverse",
+    )
+    col6.metric(
+        T("metric_vac"),
+        round(VAC, 2) if not np.isnan(VAC) else T("na"),
+        delta=T("delta_shortfall") if VAC < 0 else T("delta_surplus"),
+        delta_color="inverse",
+    )
 
     # ---- نمایش داده‌های تسک‌ها
-    st.subheader("📋 وضعیت تسک‌ها")
+    st.subheader(T("sub_tasks"))
     df = evm.add_task_indicators(df)
     st.dataframe(df)
 
     # ---- نمودار پیشرفت و هزینه تسک‌ها
-    selected_activities = st.multiselect("انتخاب فعالیت‌ها", df["Activity"].tolist(), default=df["Activity"].tolist())
+    selected_activities = st.multiselect(
+        T("multiselect_activities"), df["Activity"].tolist(), default=df["Activity"].tolist()
+    )
     df_filtered = df[df["Activity"].isin(selected_activities)]
 
     col1, col2 = st.columns(2)
     with col1:
-        fig1 = px.bar(df_filtered, x="Activity", y=["Planned %", "Actual %"], barmode="group", title="پیشرفت برنامه‌ای و واقعی تسک‌ها")
+        fig1 = px.bar(
+            df_filtered,
+            x="Activity",
+            y=["Planned %", "Actual %"],
+            barmode="group",
+            title=T("chart_tasks_progress"),
+        )
         st.plotly_chart(fig1, use_container_width=True)
     with col2:
-        fig2 = px.line(df_filtered, x="Activity", y=["PV", "EV", "AC"], markers=True, title="منحنی ارزش کسب شده تسک‌ها")
+        fig2 = px.line(
+            df_filtered,
+            x="Activity",
+            y=["PV", "EV", "AC"],
+            markers=True,
+            title=T("chart_tasks_value"),
+        )
         st.plotly_chart(fig2, use_container_width=True)
 
-    st.subheader("🔎 CPI و SPI")
+    st.subheader(T("sub_cpi_spi"))
     fig3 = go.Figure()
     fig3.add_trace(go.Bar(x=df_filtered["Activity"], y=df_filtered["CPI"], name="CPI"))
     fig3.add_trace(go.Bar(x=df_filtered["Activity"], y=df_filtered["SPI"], name="SPI"))
@@ -123,31 +149,37 @@ else:
     st.plotly_chart(fig3, use_container_width=True)
 
     # ================== تحلیل مدیریتی ==================
-    st.subheader("📌 تحلیل مدیریتی بر اساس شاخص‌ها")
-
+    st.subheader(T("sub_management"))
     col1, col2, col3 = st.columns(3)
-    col1.metric("SV (Schedule Variance)", round(SV, 2))
-    col2.metric("CV (Cost Variance)", round(CV, 2))
-    col3.metric("VAC (Variance at Completion)", round(VAC, 2) if not np.isnan(VAC) else "N/A")
+    col1.metric(T("metric_sv"), round(SV, 2))
+    col2.metric(T("metric_cv"), round(CV, 2))
+    col3.metric(T("metric_vac"), round(VAC, 2) if not np.isnan(VAC) else T("na"))
 
     # ================== پیشنهاد مدیریتی ==================
-    st.subheader("📌 پیشنهادهای مدیریتی براساس شاخص‌ها")
-    for advice in evm.managerial_advice(indicators):
+    st.subheader(T("sub_advice"))
+    for advice in evm.managerial_advice(indicators, lang=lang):
         st.markdown(f"- {advice}")
 
     # ================== خروجی گزارش (Excel / PDF) ==================
-    st.subheader("⬇️ خروجی گزارش")
+    st.subheader(T("sub_export"))
     summary_df = evm.summary_dataframe(indicators)
 
-    st.download_button("Download Excel", data=evm.build_excel_report(summary_df, df),
-                       file_name="project_report.xlsx",
-                       mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+    st.download_button(
+        T("download_excel"),
+        data=evm.build_excel_report(summary_df, df),
+        file_name="project_report.xlsx",
+        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    )
 
     try:
-        st.download_button("Download PDF", data=evm.build_pdf_report(summary_df),
-                           file_name="project_report.pdf", mime="application/pdf")
+        st.download_button(
+            T("download_pdf"),
+            data=evm.build_pdf_report(summary_df),
+            file_name="project_report.pdf",
+            mime="application/pdf",
+        )
     except Exception as exc:  # noqa: BLE001 - reportlab is optional
-        st.caption(f"PDF export unavailable: {exc}")
+        st.caption(T("pdf_unavailable", error=exc))
 
 # ================== S-Curve ==================
 if df_daily is None and df is not None:
@@ -161,23 +193,29 @@ if df_daily is not None:
     try:
         df_daily = evm.parse_daily_data(df_daily)
     except ValueError as exc:
-        st.error("❌ فایل پیشرفت روزانه نامعتبر است: " + str(exc))
+        st.error(T("invalid_daily", message=str(exc)))
         df_daily = None
 
 if df_daily is not None:
     date_options = sorted(df_daily["Date"].dt.date.unique().tolist())
     start_date, end_date = st.select_slider(
-        "بازه زمانی S-Curve",
+        T("scurve_range"),
         options=date_options,
         value=(date_options[0], date_options[-1]),
     )
-    df_s = df_daily[(df_daily["Date"].dt.date >= start_date) & (df_daily["Date"].dt.date <= end_date)]
+    df_s = df_daily[
+        (df_daily["Date"].dt.date >= start_date) & (df_daily["Date"].dt.date <= end_date)
+    ]
 
-    st.subheader("📉 S-Curve پروژه")
+    st.subheader(T("sub_scurve"))
     fig4 = go.Figure()
-    fig4.add_trace(go.Scatter(x=df_s["Date"], y=df_s["Planned_EV"], mode="lines+markers", name="Planned EV"))
-    fig4.add_trace(go.Scatter(x=df_s["Date"], y=df_s["Actual_EV"], mode="lines+markers", name="Actual EV"))
-    fig4.update_layout(xaxis_title="تاریخ", yaxis_title="ارزش تجمعی")
+    fig4.add_trace(
+        go.Scatter(x=df_s["Date"], y=df_s["Planned_EV"], mode="lines+markers", name=T("scurve_planned"))
+    )
+    fig4.add_trace(
+        go.Scatter(x=df_s["Date"], y=df_s["Actual_EV"], mode="lines+markers", name=T("scurve_actual"))
+    )
+    fig4.update_layout(xaxis_title=T("xaxis_date"), yaxis_title=T("yaxis_cumulative"))
     st.plotly_chart(fig4, use_container_width=True)
 else:
-    st.info("ℹ️ برای نمایش S-Curve، فایل روزانه آپلود کنید یا فایل پروژه بارگذاری شده باشد.")
+    st.info(T("info_scurve"))

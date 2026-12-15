@@ -13,6 +13,7 @@ downloadable report into one interface.
 **Try it:** <https://project-and-task-management-dashboard-jct9zt8dap57lnhkq3f52v.streamlit.app/> — upload
 [`examples/project_sample.csv`](examples/project_sample.csv) and
 [`examples/daily_progress_sample.csv`](examples/daily_progress_sample.csv) to see the full report.
+The app is **bilingual**: it opens in **English** and you can switch to **Persian** in the sidebar.
 (The app sleeps when idle; the first click wakes it in about a minute.)
 
 **Status:** working prototype with a public hosted demo. Input validation, the project-only upload
@@ -28,8 +29,8 @@ path, Excel/PDF export and automated unit tests for the calculations are impleme
 - Displays a cumulative progress curve from daily data, or a synthetic one from the project file.
 - Exports the indicators and the task table as **Excel** and a one-page **PDF**.
 
-The interface is currently in Persian. English descriptions below explain the file format and
-implementation.
+The interface is bilingual (English / Persian), switched from the sidebar. The descriptions below
+explain the file format and implementation.
 
 ## Run locally
 
@@ -116,10 +117,11 @@ flowchart LR
     C --> F[Excel / PDF export]
 ```
 
-The implementation is split in two: [evm.py](evm.py) holds the pure earned-value
-calculations (validation, indicators, S-curve, reporting) and [PM3.py](PM3.py) is the Streamlit UI
-that calls it. It uses pandas/NumPy for calculations, Plotly for charts, openpyxl for the Excel
-export and reportlab for the PDF.
+The implementation is split in three: [evm.py](evm.py) holds the pure earned-value
+calculations (validation, indicators, S-curve, reporting), [i18n.py](i18n.py) holds every user-facing
+string in English and Persian, and [PM3.py](PM3.py) is the Streamlit UI that wires the two together.
+It uses pandas/NumPy for calculations, Plotly for charts, openpyxl for the Excel export and
+reportlab for the PDF.
 
 ## Run the tests
 
@@ -133,7 +135,7 @@ python -m pytest -q
 
 ## Development priorities
 
-Make the budget assumptions configurable and add an English interface alongside the Persian one.
-See [ROADMAP.md](ROADMAP.md) for completion criteria.
+Make the budget assumptions configurable and add per-activity forecasting. See [ROADMAP.md](ROADMAP.md)
+for completion criteria.
 
 Built by [Roxana Khaleghi](https://github.com/roxanakhaleghi67).

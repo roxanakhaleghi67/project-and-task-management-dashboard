@@ -13,8 +13,8 @@ jobs:
       - name: Install
         run: pip install --quiet -r requirements.txt -r requirements-dev.txt ruff
       - name: Lint (syntax and undefined names)
-        run: ruff check --select E9,F63,F7,F82 PM3.py evm.py tests
+        run: ruff check --select E9,F63,F7,F82 PM3.py evm.py i18n.py tests
       - name: Compile
-        run: python -m compileall -q PM3.py evm.py tests
+        run: python -m compileall -q PM3.py evm.py i18n.py tests
       - name: Test
         run: python -m pytest -q

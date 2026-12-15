@@ -164,8 +164,68 @@ def summary_dataframe(indicators: Dict[str, float]) -> pd.DataFrame:
     )
 
 
-def managerial_advice(indicators: Dict[str, float]) -> List[str]:
-    """Return Persian management recommendations derived from the indicators."""
+def _managerial_advice_en(
+    spi: float,
+    cpi: float,
+    sv: float,
+    cv: float,
+    eac: float,
+    bac: float,
+    vac: float,
+    etc: float,
+) -> List[str]:
+    """English recommendations, mirroring :func:`managerial_advice`."""
+    advices: List[str] = []
+
+    if spi < 1:
+        advices.append("⏰ The project is behind schedule. Suggestion: add resources to the critical activities.")
+    elif spi > 1:
+        advices.append("✅ The project is ahead of schedule. Suggestion: use the lead to reduce risk or expand scope.")
+    else:
+        advices.append("👌 The project is on schedule.")
+
+    if cpi < 1:
+        advices.append("💸 The project is over budget. Suggestion: control unnecessary costs or review the scope.")
+    elif cpi > 1:
+        advices.append("💰 The project is under budget. Suggestion: move freed resources to the delayed activities.")
+    else:
+        advices.append("👌 Costs are on plan.")
+
+    if sv < 0:
+        advices.append("⚠️ Some activities are delayed. Suggestion: review the schedule.")
+    elif sv > 0:
+        advices.append("📈 The project is ahead of schedule. Suggestion: manage risk and use the opportunity.")
+
+    if cv < 0:
+        advices.append("⚠️ Actual costs exceed the plan. Suggestion: reduce variable costs.")
+    elif cv > 0:
+        advices.append("📉 Costs are below forecast. Suggestion: assign the surplus to risk management.")
+
+    if eac > bac:
+        advices.append("❌ The project is forecast to finish over budget. Suggestion: request additional budget.")
+    elif eac < bac:
+        advices.append("✅ The project is forecast to finish under budget. Suggestion: carry the saving forward.")
+
+    if vac < 0:
+        advices.append("⚠️ A budget shortfall is likely at completion. Suggestion: review resources and costs.")
+    elif vac > 0:
+        advices.append("✅ A budget surplus is forecast. Suggestion: keep it for potential risks.")
+
+    if not np.isnan(etc):
+        if etc > (bac * 0.5):
+            advices.append("⚠️ The cost to complete the remaining work is high. Suggestion: review the project scope.")
+        else:
+            advices.append("👌 The cost to complete is within an acceptable range.")
+
+    return advices
+
+
+def managerial_advice(indicators: Dict[str, float], lang: str = "fa") -> List[str]:
+    """Return management recommendations derived from the indicators.
+
+    ``lang`` is ``"fa"`` (default) or ``"en"``; an unknown value falls back to
+    Persian.
+    """
     spi = indicators["SPI"]
     cpi = indicators["CPI"]
     sv = indicators["SV"]
@@ -174,6 +234,9 @@ def managerial_advice(indicators: Dict[str, float]) -> List[str]:
     bac = indicators["BAC"]
     vac = indicators["VAC"]
     etc = indicators["ETC"]
+
+    if lang == "en":
+        return _managerial_advice_en(spi, cpi, sv, cv, eac, bac, vac, etc)
 
     advices: List[str] = []
 
