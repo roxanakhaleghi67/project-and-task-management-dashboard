@@ -6,8 +6,17 @@ A Python and Streamlit prototype for reviewing project progress and cost data fr
 files. It brings earned value indicators, activity comparisons, cumulative progress curves and a
 downloadable report into one interface.
 
-**Status:** working prototype. Input validation, the project-only upload path, Excel/PDF export
-and automated unit tests for the calculations are implemented. A hosted demo is still missing.
+## Live demo
+
+[![Dashboard screenshot](docs/demo.png)](https://project-and-task-management-dashboard-jct9zt8dap57lnhkq3f52v.streamlit.app/)
+
+**Try it:** <https://project-and-task-management-dashboard-jct9zt8dap57lnhkq3f52v.streamlit.app/> — upload
+[`examples/project_sample.csv`](examples/project_sample.csv) and
+[`examples/daily_progress_sample.csv`](examples/daily_progress_sample.csv) to see the full report.
+(The app sleeps when idle; the first click wakes it in about a minute.)
+
+**Status:** working prototype with a public hosted demo. Input validation, the project-only upload
+path, Excel/PDF export and automated unit tests for the calculations are implemented.
 
 ## What it does
 
@@ -124,7 +133,7 @@ python -m pytest -q
 
 ## Development priorities
 
-Make the budget assumptions configurable and publish a hosted demo. See [ROADMAP.md](ROADMAP.md)
-for completion criteria.
+Make the budget assumptions configurable and add an English interface alongside the Persian one.
+See [ROADMAP.md](ROADMAP.md) for completion criteria.
 
 Built by [Roxana Khaleghi](https://github.com/roxanakhaleghi67).

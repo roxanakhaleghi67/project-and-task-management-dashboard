@@ -9,7 +9,7 @@ Priorities for the Project Performance Dashboard, in order.
 | 3 | Export the report | Medium | The user can download the indicators and the task table as Excel and a one-page PDF. **Done.** |
 | 4 | Tests for the core calculations | Medium | `pytest` covers SPI, CPI, SV, CV, EAC and VAC against `examples/project_sample.csv`. **Done** (16 tests in `tests/`, run in CI). |
 | 5 | Explicit budget definitions | Small | BAC and the reporting-date assumptions are configurable and documented in the UI. |
-| 6 | Hosted demo | Large | A Streamlit Community Cloud (or similar) deployment is linked from the README. |
+| 6 | Hosted demo | Large | A Streamlit Community Cloud (or similar) deployment is linked from the README. **Done** — live at <https://project-and-task-management-dashboard-jct9zt8dap57lnhkq3f52v.streamlit.app/>. |
 | 7 | English interface option | Medium | A language switch renders the labels in English as well as Persian. |
 
 ## Known limitations
