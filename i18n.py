@@ -162,7 +162,11 @@ RTL_CSS = """
 html, body, .stApp, [data-testid="stAppViewContainer"] { direction: rtl; }
 [data-testid="stSidebar"] { direction: rtl; }
 [data-testid="stMarkdownContainer"], [data-testid="stMarkdownContainer"] * { direction: rtl; text-align: right; }
-[data-testid="stMetric"], [data-testid="stMetricValue"], [data-testid="stMetricLabel"] { direction: rtl; text-align: right; }
+[data-testid="stMetric"], [data-testid="stMetricLabel"] { direction: rtl; text-align: right; }
+/* numbers stay left-to-right so a negative value reads -1532.15, not 1532.15- */
+[data-testid="stMetricValue"],
+[data-testid="stMetricValue"] [data-testid="stMarkdownContainer"],
+[data-testid="stMetricValue"] [data-testid="stMarkdownContainer"] * { direction: ltr; text-align: right; unicode-bidi: isolate; }
 label, .stSelectbox, .stFileUploader, .stMultiSelect, .stSlider { direction: rtl; text-align: right; }
 [data-baseweb="select"], [data-baseweb="menu"] { direction: rtl; }
 ul, ol { padding-right: 1.3rem; padding-left: 0; }

@@ -42,6 +42,7 @@ def test_unknown_key_returns_the_key():
 def test_persian_injects_rtl_css_and_english_does_not():
     fa = i18n.style_for("fa")
     assert "direction: rtl" in fa and "<style>" in fa
+    assert '[data-testid="stMetricValue"] [data-testid="stMarkdownContainer"] * { direction: ltr;' in fa
     assert i18n.style_for("en") == ""
     assert i18n.style_for("de") == ""  # unknown language: no direction change
 
