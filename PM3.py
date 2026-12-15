@@ -25,6 +25,9 @@ lang = st.sidebar.selectbox(
     index=list(i18n.LANGUAGES).index(i18n.DEFAULT_LANGUAGE),
 )
 
+# Right-to-left layout only for Persian: one CSS block, no per-element code.
+st.markdown(i18n.style_for(lang), unsafe_allow_html=True)
+
 
 def T(key, **kwargs):
     """Shorthand for :func:`i18n.t` in the selected language."""

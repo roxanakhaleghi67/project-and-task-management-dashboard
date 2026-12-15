@@ -155,6 +155,34 @@ Your Excel or CSV file must contain these columns:
 }
 
 
+#: CSS injected into the Streamlit page to flip the whole layout right-to-left.
+#: Only used for Persian; English keeps Streamlit's native left-to-right layout.
+RTL_CSS = """
+<style>
+html, body, .stApp, [data-testid="stAppViewContainer"] { direction: rtl; }
+[data-testid="stSidebar"] { direction: rtl; }
+[data-testid="stMarkdownContainer"], [data-testid="stMarkdownContainer"] * { direction: rtl; text-align: right; }
+[data-testid="stMetric"], [data-testid="stMetricValue"], [data-testid="stMetricLabel"] { direction: rtl; text-align: right; }
+label, .stSelectbox, .stFileUploader, .stMultiSelect, .stSlider { direction: rtl; text-align: right; }
+[data-baseweb="select"], [data-baseweb="menu"] { direction: rtl; }
+ul, ol { padding-right: 1.3rem; padding-left: 0; }
+/* keep code, JSON and tables readable left-to-right */
+.stApp code, .stApp pre { direction: ltr; text-align: left; }
+.stApp table { direction: ltr; }
+</style>
+"""
+
+
+def style_for(lang: str) -> str:
+    """Return CSS to inject for ``lang``.
+
+    Persian needs the layout flipped to right-to-left; other languages return
+    an empty string so nothing is injected.  Kept here (not in the Streamlit
+    file) so the behaviour is unit-testable without a browser.
+    """
+    return RTL_CSS if lang == "fa" else ""
+
+
 def t(lang: str, key: str, **kwargs: object) -> str:
     """Return the ``key`` string in ``lang`` (falls back to the default language).
 

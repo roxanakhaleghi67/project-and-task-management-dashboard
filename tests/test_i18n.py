@@ -39,6 +39,13 @@ def test_unknown_key_returns_the_key():
     assert i18n.t("en", "does_not_exist") == "does_not_exist"
 
 
+def test_persian_injects_rtl_css_and_english_does_not():
+    fa = i18n.style_for("fa")
+    assert "direction: rtl" in fa and "<style>" in fa
+    assert i18n.style_for("en") == ""
+    assert i18n.style_for("de") == ""  # unknown language: no direction change
+
+
 def test_interpolation():
     out = i18n.t("en", "error_missing_columns", message="missing", columns="PV")
     assert "missing" in out and "PV" in out

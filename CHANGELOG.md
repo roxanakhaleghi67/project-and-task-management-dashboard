@@ -3,6 +3,9 @@
 ## Unreleased
 
 ### Added
+- **Right-to-left layout for Persian.** Selecting Persian now flips the whole interface
+  (sidebar, headings, metrics, lists) to RTL via one CSS block returned by `i18n.style_for`;
+  English keeps the native left-to-right layout. Covered by a new test in `tests/test_i18n.py`.
 - Bilingual interface (English / Persian) with a sidebar language switch, English by default.
   All UI strings live in the pure `i18n.py` module, and management advice is produced in the
   selected language. Covered by 6 new translation tests in `tests/test_i18n.py`.

@@ -14,6 +14,7 @@ downloadable report into one interface.
 [`examples/project_sample.csv`](examples/project_sample.csv) and
 [`examples/daily_progress_sample.csv`](examples/daily_progress_sample.csv) to see the full report.
 The app is **bilingual**: it opens in **English** and you can switch to **Persian** in the sidebar.
+Persian switches the whole layout to **right-to-left** (CSS injected from `i18n.style_for`).
 (The app sleeps when idle; the first click wakes it in about a minute.)
 
 **Status:** working prototype with a public hosted demo. Input validation, the project-only upload
